@@ -5,6 +5,20 @@
 let currentCategory = 'tv';
 let revealObserver = null;
 
+/* ============================================================
+   SEGUIMIENTO DE LEADS (Google Tag Manager)
+   GTM (GTM-TLSZQS6W) ya está en index.html.
+   Cuando un usuario manda el formulario o da clic a WhatsApp,
+   empujamos el evento "whatsapp_lead" a la dataLayer.
+   -> Dale al asesor el nombre del evento: whatsapp_lead
+      Él crea en GTM un disparador por ese evento y lo conecta
+      a la conversión de Google Ads. No hay que tocar más código.
+   ============================================================ */
+function trackLeadConversion() {
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event: 'whatsapp_lead' });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   // Load data from Cloudflare KV API before rendering
   await loadSiteData();
@@ -367,6 +381,7 @@ function initForms() {
       const contact = getContact();
       const msg = `¡Hola! Soy *${data.get('name')}*.\nMi teléfono es: ${data.get('phone')}\nCódigo postal: ${data.get('zip')}\n\n¡Me interesa contratar Totalplay!`;
       const url = buildWhatsAppURL(contact, msg);
+      trackLeadConversion();
       window.open(url, '_blank');
       showToast('¡Mensaje enviado! Te contactaremos pronto. 🎉', 'success');
       heroForm.reset();
@@ -387,11 +402,19 @@ function initForms() {
 📍 CP: ${data.get('fullzip')}${pkg}
 💬 ${data.get('message') || 'Me interesa contratar Totalplay'}`;
       const url = buildWhatsAppURL(contact, msg);
+      trackLeadConversion();
       window.open(url, '_blank');
       showToast('¡Formulario enviado por WhatsApp! 🎉', 'success');
       contactForm.reset();
     });
   }
+
+  // Conversión por clic en cualquier botón/enlace de WhatsApp
+  // (CTAs de paquetes, asesor, botón flotante, etc.)
+  document.addEventListener('click', (e) => {
+    const waLink = e.target.closest('a.btn-whatsapp, a.whatsapp-float');
+    if (waLink) trackLeadConversion();
+  });
 }
 
 /* ---------- SCROLL REVEAL ---------- */
